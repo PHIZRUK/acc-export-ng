@@ -36,12 +36,12 @@
 6. Получаем результаты проверки bsl-language-server. Прочитать можно по ссылке https://github.com/1c-syntax/bsl-language-server.
 7. Запускаем sonar-scanner.
 
-Пример скрипта для пунктов 6 и 7. Используем версию **bsl-language-server-0.4.0** Скрипт:
+Пример скрипта для пунктов 6 и 7 (с актуальным `bsl-language-server`):
 
 ``` bat
-java -jar \path\to\file\bsl-language-server-0.3.0.jar --analyze --srcDir ./src --reporter json
+java -jar \path\to\bsl-language-server.jar --analyze --srcDir ./src --reporter json
 
-\path\to\file\sonar-scanner.bat -X -D"sonar.login=687caef36034bdf6b1e535fa8f060c518739958d"
+\path\to\sonar-scanner.bat -X -D"sonar.token=<YOUR_TOKEN>"
 ```
 
 ## Пакетный режим
