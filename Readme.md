@@ -1,4 +1,20 @@
-# Экспорт диагностик из АПК для Sonar
+# acc-export-ng — Экспорт диагностик из 1С:АПК (SonarQube / SARIF)
+
+> Активно поддерживаемый форк (Next Generation) проекта [otymko/acc-export](https://github.com/otymko/acc-export) под лицензией MIT (`Copyright (c) 2019 Oleg Tymko`).
+
+## Что нового в v2.0.0 (`acc-export-ng`)
+
+* **Формат SARIF 2.1.0** (`acc.format=sarif`) для GitHub/GitLab Code Scanning, IDE и внешних анализаторов.
+* **Исправлены ошибки выгрузки в SonarQube:**
+  * 0-based колонки в `GenericIssue` и исправлен расчёт конечного указателя (PR #69, issues #38, #63, #70);
+  * синхронизировано имя источника `acc-rules` с `bsl-language-server` и исправлен `rules-export` (PR #72);
+  * автовычисление и явный параметр `acc.relativeSources` для относительных путей (issues #51, #71);
+  * поддержка ошибок в формах с пустым модулем (issue #48);
+  * кроссплатформенная нормализация разделителей путей (issue #32);
+  * автоматическая классификация ошибок безопасности как `VULNERABILITY` (issue #43);
+  * исправлена подстановка ссылки на стандарт `#std`.
+* **Библиотечные конфигурации:** добавлен параметр `acc.registerErrorsAsFeatures=true` (issue #73).
+* **Современная сборка без `v8unpack`:** исходники в `src/` переведены в стандартный XML-формат 1С + скрипт [tools/build.ps1](tools/build.ps1) и [tools/formbin.py](tools/formbin.py).
 
 ## Минимальные требования
 
@@ -38,9 +54,12 @@ java -jar \path\to\file\bsl-language-server-0.3.0.jar --analyze --srcDir ./src -
 * `acc.projectKey` - строка. Наименование конфигурации в АПК.
 * `acc.catalog` - строка. Каталог проекта **(не к src)**
 * `acc.sources` - строка. Путь / каталог исходных кодов, например `src`.
-* `acc.format` - строка. Формат экспорта из АПК (reportjson или genericissue). По-умолчанию reportjson. Можно не указывать. 
+* `acc.format` - строка. Формат экспорта из АПК: `reportjson`, `genericissue` или `sarif` (SARIF 2.1.0). По-умолчанию `reportjson`.
 * `acc.titleError` - строка. Представление вывода ошибки при экспорте. Может принимать значения: `code` (только код ошибки), `name` (только наименование ошибки), `codeName` (код и наименование ошибки). По-умолчанию `codeName`.
-* `acc.result` - строка. Путь к файлу результату. По умолчанию, КаталогПроекта/acc-generic-issue.json для формата GenericIssue или КаталогПроекта/acc-json.json для reportjson.
+* `acc.result` - строка. Путь к файлу результату. По умолчанию: `acc-generic-issue.json` (GenericIssue), `acc-sarif.sarif` (SARIF) или `acc-json.json` (ReportJSON).
+* `acc.relativePathToFiles` - булево. Выгружать относительные пути к файлам.
+* `acc.relativeSources` - строка. Префикс относительного пути к каталогу исходных кодов (например, `src`). Если не указан при `acc.relativePathToFiles=true`, вычисляется автоматически относительно `acc.catalog`.
+* `acc.registerErrorsAsFeatures` - булево. Отмечать все найденные ошибки как «Особенности» при запуске проверки (для обновления библиотечных/типовых конфигураций).
 * `acc.objectErrors` - булево. Выгружать ошибки объектов, которые не привязаны к модулю. Например, ошибки в ролях или орфография в элементах формы. Ошибки будут привязаны к первой строке модуля объекта, модуля менеджера или модуля приложения.
 * `acc.fileClassificationError` - строка. Путь к файлу, содержащему настройки серьезности и типов ошибок АПК для SonarQube. Также для ошибок можно задать время, необходимое для их исправления. Сам файл настроек можно сгенерировать из обработки `acc-export.epf`, перейдя на форму настроек по кнопке `Классификация ошибок`.
 
@@ -112,5 +131,13 @@ oscript updatecr.os
 
 где:
 * `path\to\rules-export.json` - путь к файлу выгрузки описаний правил
+
+## Сборка `.epf` из исходников
+
+Для пересборки всех обработок (`acc-export.epf`, `rules-export.epf`, `rules-export-for-sonarqube.epf`) достаточно установленной платформы 1С:Предприятие 8.3+ и Python 3:
+
+```powershell
+.\tools\build.ps1
+```
 
 
