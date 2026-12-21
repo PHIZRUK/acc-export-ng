@@ -1364,7 +1364,7 @@
 	Драйвер = Новый Структура;
 	Драйвер.Вставить("name", "1C:ACC (acc-export-ng)");
 	Драйвер.Вставить("version", ВерсияОбработки);
-	Драйвер.Вставить("informationUri", "https://github.com/071vvp/acc-export-ng");
+	Драйвер.Вставить("informationUri", "https://github.com/PHIZRUK/acc-export-ng");
 	Драйвер.Вставить("rules", МассивПравилSARIF);
 	
 	ЗапускSARIF = Новый Структура;
